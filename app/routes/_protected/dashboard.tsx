@@ -21,7 +21,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const petIdParam = url.searchParams.get("petId");
   const selectedPetId = petIdParam ? Number(petIdParam) : mascotas[0].id;
   const dateParam = url.searchParams.get("date");
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
   const selectedDate = dateParam || today;
   
   const dietPlans = await Promise.all(
@@ -93,7 +93,8 @@ export default function Dashboard() {
   const petWeight = selectedPet ? Number(selectedPet.pesoInicialKg) : 0;
   const rer = petWeight > 0 ? 70 * Math.pow(petWeight, 0.75) : 0;
 
-  const calorieGoal = currentPlan ? Number(currentPlan.caloriasTotales) : (rer || 900);
+  const planCalories = currentPlan ? Number(currentPlan.caloriasTotales) : 0;
+  const calorieGoal = planCalories > 0 ? planCalories : (rer || 900);
   const currentCalories = foodLog.reduce((sum, entry) => sum + (entry.calories || 0), 0);
   
   const tolerancePercentage = 0.10;
@@ -149,7 +150,7 @@ export default function Dashboard() {
     return acc;
   }, {} as Record<string, { id: string; category: string; items: {id: number, name: string, portion: string, calories: number, protein: number, fat: number, type: 'product' | 'manual'}[] }>);
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
   const isToday = selectedDate === today;
   
   const displayDateObj = new Date(selectedDate + 'T12:00:00');
@@ -285,7 +286,7 @@ export default function Dashboard() {
                         
                         <div className="absolute bottom-0 left-0 right-0 text-center translate-y-2">
                             <span className="text-4xl font-bold text-gray-900 dark:text-white" style={{ color: progressColor }}>{currentCalories.toFixed(0)}</span>
-                            <span className="text-gray-400 text-sm font-medium block">/ {calorieGoal} kcal</span>
+                            <span className="text-gray-400 text-sm font-medium block">/ {Number(calorieGoal).toFixed(0)} kcal</span>
                         </div>
                     </div>
                 </div>
@@ -448,7 +449,7 @@ export default function Dashboard() {
         </div>
 
         <div className="fixed bottom-8 right-8">
-            <Link to={`add_food?date=${selectedDate}`} className="group flex items-center justify-center w-14 h-14 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 hover:scale-110 transition-all focus:outline-none focus:ring-4 focus:ring-indigo-300 z-50">
+            <Link to={`add_food?petId=${selectedPetId}&date=${selectedDate}`} className="group flex items-center justify-center w-14 h-14 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 hover:scale-110 transition-all focus:outline-none focus:ring-4 focus:ring-indigo-300 z-50">
                 <span className="text-3xl font-light">+</span>
                 <span className="absolute right-full mr-4 bg-gray-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-xl translate-x-2 group-hover:translate-x-0">
                     Añadir Comida

@@ -2,14 +2,19 @@ import { useState } from "react";
 import { useLoaderData, Form, redirect, useNavigation, useActionData, useNavigate, useSubmit } from "react-router";
 import type { LoaderFunctionArgs, ActionFunctionArgs } from "react-router";
 import { requireUserId } from "../../../server/auth.server";
-import { createDietPlan } from "../../../server/diet.server";
+import { createDietPlan, getPetDashboardData } from "../../../server/diet.server";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
     await requireUserId(request);
     const petId = Number(params.petId);
     if (isNaN(petId)) throw redirect("/dashboard");
+    const dashboardData = await getPetDashboardData(petId);
+    const weightHistory = dashboardData.stats.weightHistory;
+    const currentWeight = weightHistory.length > 0 
+        ? weightHistory[weightHistory.length - 1].weight 
+        : (Number(dashboardData.pet.pesoInicialKg) || 0);
 
-    return { petId };
+    return { petId, currentWeight };
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -19,6 +24,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
     const formData = await request.formData();
     const dietRequestData = {
         idMascota: petId,
+        objetivo: formData.get("objetivo") as 'MANTENIMIENTO' | 'BAJAR_PESO' | 'SUBIR_PESO',
+        pesoActual: Number(formData.get("pesoActual")),
         alimentoPrincipal: formData.get("alimentoPrincipal") as string,
         cantidadDiaria: Number(formData.get("cantidadDiaria")),
         recibeSobras: formData.get("recibeSobras") === "true",
@@ -43,7 +50,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function HealthCheckupWizard() {
-    const { petId } = useLoaderData<typeof loader>();
+    const { petId, currentWeight } = useLoaderData<typeof loader>();
     const actionData = useActionData<typeof action>();
     const navigation = useNavigation();
     const navigate = useNavigate();
@@ -53,6 +60,8 @@ export default function HealthCheckupWizard() {
     const [step, setStep] = useState(1);
     const [validationError, setValidationError] = useState<string | null>(null);
     const [formData, setFormData] = useState({
+        objetivo: "MANTENIMIENTO",
+        pesoActual: currentWeight || "",
         recibeSobras: false,
         tipoSobras: "",
         cantidadSobras: 1,
@@ -111,6 +120,7 @@ export default function HealthCheckupWizard() {
 
     const handleNext = () => {
         if (step === 1) {
+            if (!formData.pesoActual) return setValidationError("El peso actual es obligatorio para el cálculo.");
             if (!formData.alimentoPrincipal.trim()) return setValidationError("El alimento principal es obligatorio.");
             if (!formData.cantidadDiaria) return setValidationError("La cantidad diaria es obligatoria.");
             if (formData.recibeSobras && !formData.tipoSobras.trim()) return setValidationError("Por favor especifica el tipo de sobras.");
@@ -207,6 +217,44 @@ export default function HealthCheckupWizard() {
                 <div className="p-8 overflow-y-auto flex-1 custom-scrollbar">
                     {step === 1 && (
                         <div className="space-y-8 animate-in slide-in-from-right duration-300 fade-in">
+                            <div className="space-y-3">
+                                <label className="block text-base font-semibold text-gray-900 dark:text-white">
+                                    🎯 Objetivo de la Dieta
+                                </label>
+                                <div className="grid grid-cols-3 gap-3">
+                                    {[
+                                        { id: 'BAJAR_PESO', label: 'Bajar Peso', icon: '📉' },
+                                        { id: 'MANTENIMIENTO', label: 'Mantener', icon: '⚖️' },
+                                        { id: 'SUBIR_PESO', label: 'Subir Peso', icon: '📈' }
+                                    ].map((opt) => (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            onClick={() => updateForm('objetivo', opt.id)}
+                                            className={`p-3 rounded-xl border text-sm font-medium transition-all flex flex-col items-center gap-2 ${formData.objetivo === opt.id ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+                                        >
+                                            <span className="text-xl">{opt.icon}</span>
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="space-y-3">
+                                <label className="block text-base font-semibold text-gray-900 dark:text-white">
+                                    ⚖️ Peso Actual (kg)
+                                </label>
+                                <input 
+                                    type="number"
+                                    step="0.1"
+                                    value={formData.pesoActual}
+                                    onChange={(e) => updateForm("pesoActual", e.target.value)}
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                    required
+                                />
+                                <p className="text-xs text-gray-500">Este peso se usará para calcular las calorías exactas.</p>
+                            </div>
+
                             <div className="space-y-3">
                                 <label className="block text-base font-semibold text-gray-900 dark:text-white">
                                     🥣 Alimento Principal Actual

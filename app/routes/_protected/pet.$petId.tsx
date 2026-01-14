@@ -30,8 +30,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
             return age;
         };
         const age = calculateAge(data.pet.fechaNacimiento);
-        const weight = Number(data.pet.pesoInicialKg) || 0;
-        const rer = weight > 0 ? 70 * Math.pow(weight, 0.75) : 0;
+        
+        const weightHistory = data.stats.weightHistory || [];
+        const currentWeight = weightHistory.length > 0 
+            ? Number(weightHistory[weightHistory.length - 1].weight) 
+            : (Number(data.pet.pesoInicialKg) || 0);
+
+        const rer = currentWeight > 0 ? 70 * Math.pow(currentWeight, 0.75) : 0;
 
         return {
             pet: {
@@ -39,13 +44,16 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
                 name: data.pet.nombre,
                 breed: data.pet.raza?.nombre || "Mestizo",
                 age: age,
-                weight: weight,
-                goalWeight: weight * 0.9,
+                weight: currentWeight,
+                goalWeight: currentWeight,
                 status: data.isPlanActive ? "Dieta Activa" : (data.dietPlan.caloriesTotal > 0 ? "Sugerencia" : "Sin Plan"),
                 avatar: "🐕",
             },
             stats: {
-                calories: { current: data.stats.currentCalories, goal: data.dietPlan.caloriesTotal || rer || 2000 },
+                calories: { 
+                    current: data.stats.currentCalories, 
+                    goal: rer > 0 ? rer : (data.dietPlan.caloriesTotal || 2000)
+                },
                 weightHistory: data.stats.weightHistory,
                 recentActivity: data.stats.recentActivity
             },
@@ -288,7 +296,7 @@ function ProgressTab({ stats, petId, goalWeight = 0 }: { stats: any, petId: numb
                         </svg>
                         <div className="absolute bottom-0 left-0 right-0 text-center translate-y-4">
                             <span className="text-5xl font-bold text-gray-900 dark:text-white">{stats.calories.current}</span>
-                            <span className="text-gray-400 text-sm block">/ {stats.calories.goal} kcal</span>
+                            <span className="text-gray-400 text-sm block">/ {Number(stats.calories.goal).toFixed(0)} kcal</span>
                         </div>
                     </div>
                     <p className="mt-8 text-base text-gray-500 dark:text-gray-400 text-center">

@@ -17,6 +17,8 @@ import {
 
 export type DietRequestData = {
     idMascota: number;
+    objetivo: 'MANTENIMIENTO' | 'BAJAR_PESO' | 'SUBIR_PESO';
+    pesoActual?: number;
     alimentoPrincipal: string;
     cantidadDiaria?: number;
     recibeSobras: boolean;
@@ -43,13 +45,15 @@ export async function getPetDietProfile(petId: number) {
     return { petHabits, petHealth };
 }
 
-function calculateAge(dob: string | null) {
+function calculateMonths(dob: string | null) {
     if (!dob) return 0;
     const birth = new Date(dob);
     const now = new Date();
-    let age = now.getFullYear() - birth.getFullYear();
-    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age--;
-    return age;
+    let months = (now.getFullYear() - birth.getFullYear()) * 12;
+    months -= birth.getMonth();
+    months += now.getMonth();
+    if (now.getDate() < birth.getDate()) months--;
+    return Math.max(0, months);
 }
 
 async function findBestProductsForPet(db: any, pet: any, health: { alergiasAlimento?: string | null, enfermedades?: string | null } | null | undefined, limit: number = 1) {
@@ -58,7 +62,8 @@ async function findBestProductsForPet(db: any, pet: any, health: { alergiasAlime
 
     if (candidateProducts.length === 0) return [];
 
-    const age = calculateAge(pet.fechaNacimiento);
+    const months = calculateMonths(pet.fechaNacimiento);
+    const age = Math.floor(months / 12);
     const lifeStage = age < 1 ? "Cachorro" : (age >= 7 ? "Senior" : "Adulto");
     const size = pet.tamano || "MEDIANO";
     
@@ -93,6 +98,10 @@ async function findBestProductsForPet(db: any, pet: any, health: { alergiasAlime
             }
         }
 
+        if (Number(prod.proteinas || 0) > 0 && Number(prod.grasas || 0) > 0) {
+            score += 50;
+        }
+
         scoredProducts.push({ product: prod, score });
     }
 
@@ -124,14 +133,65 @@ export async function createDietPlan(petId: number, formData: DietRequestData) {
         throw new Error("Mascota no encontrada");
     }
 
-    const weight = Number(petData.pesoInicialKg) || 10;
+    let weight = formData.pesoActual;
+
+    if (!weight || weight <= 0) {
+        const latestWeightRecord = await db.select()
+            .from(mascotaPesoRegistros)
+            .where(eq(mascotaPesoRegistros.mascotaId, petId))
+            .orderBy(desc(mascotaPesoRegistros.createdAt))
+            .limit(1)
+            .then(res => res[0]);
+
+        weight = latestWeightRecord ? Number(latestWeightRecord.pesoKg) : (Number(petData.pesoInicialKg) || 10);
+    }
+    
+    if (formData.pesoActual && formData.pesoActual > 0) {
+         await db.insert(mascotaPesoRegistros).values({
+             mascotaId: petId,
+             pesoKg: formData.pesoActual.toString(),
+             metodoMedicion: 'Báscula (Plan Dieta)',
+             contexto: 'Generación de Dieta'
+         });
+    }
+    
+    const months = calculateMonths(petData.fechaNacimiento);
+    const isPuppy = months < 12;
+    const species = petData.raza?.especie || 'PERRO';
+
     const rer = 70 * Math.pow(weight, 0.75);
-    const activityFactor = 1.6;
-    const sterilisedFactor = petData.esterilizado ? 0.8 : 1;
-    const targetCalories = Math.round(rer * activityFactor * sterilisedFactor);
+    
+    let factor = 1.2;
+    
+    if (species === 'GATO') {
+        if (isPuppy) {
+            if (months < 4) factor = 2.5;
+            else if (months < 7) factor = 2.0;
+            else factor = 1.4;
+        } else {
+            factor = petData.esterilizado ? 1.3 : 1.5;
+        }
+    } else {
+        // PERRO
+        if (isPuppy) {
+            if (months < 4) factor = 3.0;
+            else if (months < 6) factor = 2.5;
+            else factor = 2.0;
+        } else {
+            factor = petData.esterilizado ? 1.7 : 1.9;
+        }
+    }
+
+    if (formData.objetivo === 'BAJAR_PESO') {
+        factor *= 0.85;
+    } else if (formData.objetivo === 'SUBIR_PESO') {
+        factor *= 1.15;
+    }
+
+    const targetCalories = Math.round((rer * factor) / 10) * 10;
 
     const healthData = { alergiasAlimento: formData.alergiasAlimento, enfermedades: formData.enfermedades };
-    const suitableProducts = await findBestProductsForPet(db, petData, healthData, 3);
+    const suitableProducts = await findBestProductsForPet(db, petData, healthData, 1);
 
     if (suitableProducts.length === 0) {
         throw new Error("No se encontró un producto adecuado. Intente con menos restricciones.");
@@ -177,15 +237,17 @@ export async function createDietPlan(petId: number, formData: DietRequestData) {
         await tx.update(dietas)
             .set({ estado: 'COMPLETADA' })
             .where(eq(dietas.mascotaId, petId));
+            
+        const objetivoTexto = formData.objetivo === 'SUBIR_PESO' ? "Ganancia de peso controlada" : (formData.objetivo === 'BAJAR_PESO' ? "Pérdida de peso" : "Mantenimiento");
 
         const [newDiet] = await tx.insert(dietas).values({
             mascotaId: petId,
             veterinarioId: veterinarioId,
             fechaInicio: new Date().toISOString().split('T')[0],
             fechaFin: new Date(Date.now() + 30*24*60*60*1000).toISOString().split('T')[0],
-            objetivos: "Mantenimiento de peso saludable",
+            objetivos: objetivoTexto,
             estado: 'ACTIVA',
-            comentarios: `Dieta generada para ${petData.nombre} con un objetivo de ${targetCalories} kcal/día.`
+            comentarios: `Cálculo: Peso ${weight}kg | RER ${Math.round(rer)} | Factor ${factor.toFixed(2)} (${species}) | Meta ${targetCalories} kcal.`
         }).returning();
 
         let totalCalories = 0;
@@ -193,13 +255,18 @@ export async function createDietPlan(petId: number, formData: DietRequestData) {
         let totalFatGrams = 0;
 
         for (const prod of suitableProducts) {
-            const caloriesPerGram = 4; 
+            const p = Number(prod.proteinas || 0);
+            const f = Number(prod.grasas || 0);
+            const c = Number(prod.carbohidratos || 0);
+            const kcalPer100g = (p * 4) + (f * 9) + (c * 4);
+            const caloriesPerGram = kcalPer100g > 0 ? kcalPer100g / 100 : 4;
+
             const recommendedGrams = targetCalories / caloriesPerGram;
             const itemCalories = recommendedGrams * caloriesPerGram;
             
-            const itemProteinGrams = recommendedGrams * (Number(prod.proteinas || 0) / 100);
-            const itemFatGrams = recommendedGrams * (Number(prod.grasas || 0) / 100);
-            const itemCarbsGrams = recommendedGrams * (Number(prod.carbohidratos || 0) / 100);
+            const itemProteinGrams = recommendedGrams * (p / 100);
+            const itemFatGrams = recommendedGrams * (f / 100);
+            const itemCarbsGrams = recommendedGrams * (c / 100);
             const itemFiberGrams = recommendedGrams * (Number(prod.fibra || 0) / 100);
 
             await tx.insert(dietaItems).values({
@@ -209,10 +276,10 @@ export async function createDietPlan(petId: number, formData: DietRequestData) {
                 frecuencia: 'DIARIA',
                 orden: 1,
                 calorias: itemCalories.toFixed(2),
-                proteinas: prod.proteinas,
-                grasas: prod.grasas,
-                carbohidratos: prod.carbohidratos,
-                fibra: prod.fibra
+                proteinas: prod.proteinas || '0',
+                grasas: prod.grasas || '0',
+                carbohidratos: prod.carbohidratos || '0',
+                fibra: prod.fibra || '0'
             });
 
             totalCalories += itemCalories;
@@ -363,11 +430,34 @@ export async function getPetDashboardData(petId: number, startDate?: string, end
         const suitableProducts = await findBestProductsForPet(db, pet, healthProfile, 3);
         
         if (suitableProducts.length > 0) {
-            const weight = Number(pet.pesoInicialKg) || 5;
+            const latestWeightRecord = await db.select()
+                .from(mascotaPesoRegistros)
+                .where(eq(mascotaPesoRegistros.mascotaId, petId))
+                .orderBy(desc(mascotaPesoRegistros.createdAt))
+                .limit(1)
+                .then(res => res[0]);
+
+            const weight = latestWeightRecord ? Number(latestWeightRecord.pesoKg) : (Number(pet.pesoInicialKg) || 5);
+            const months = calculateMonths(pet.fechaNacimiento);
+            const isPuppy = months < 12;
+            const species = pet.raza?.especie || 'PERRO';
             const rer = 70 * Math.pow(weight, 0.75);
-            const activityFactor = 1.6;
-            const sterilisedFactor = pet.esterilizado ? 0.8 : 1;
-            const targetCalories = Math.round(rer * activityFactor * sterilisedFactor);
+            
+            let factor = 1.2;
+            if (species === 'GATO') {
+                if (isPuppy) {
+                    factor = months < 6 ? 2.5 : 2.0;
+                } else {
+                    factor = pet.esterilizado ? 1.3 : 1.5;
+                }
+            } else {
+                if (isPuppy) {
+                    factor = months < 4 ? 3.0 : (months < 6 ? 2.5 : 2.0);
+                } else {
+                    factor = pet.esterilizado ? 1.7 : 1.9;
+                }
+            }
+            const targetCalories = Math.round((rer * factor) / 10) * 10;
             
             const primaryProduct = suitableProducts[0];
 
@@ -376,7 +466,12 @@ export async function getPetDashboardData(petId: number, startDate?: string, end
                 proteinTotal: Number(primaryProduct.proteinas),
                 fatTotal: Number(primaryProduct.grasas),
                 recommendedFoods: suitableProducts.map((prod: any) => {
-                    const caloriesPerGram = 4;
+                    const p = Number(prod.proteinas || 0);
+                    const f = Number(prod.grasas || 0);
+                    const c = Number(prod.carbohidratos || 0);
+                    const kcalPer100g = (p * 4) + (f * 9) + (c * 4);
+                    const caloriesPerGram = kcalPer100g > 0 ? kcalPer100g / 100 : 4;
+
                     const recommendedGrams = targetCalories / caloriesPerGram;
                     return { 
                         id: prod.id, 
@@ -561,4 +656,37 @@ export async function updatePetProfile(petId: number, data: {
             }
         }
     });
+}
+
+export async function addFoodLog(petId: number, data: {
+    productoId?: number;
+    nombreLibre?: string;
+    cantidad: number;
+    unidad?: string;
+    calorias?: number;
+    fecha: string;
+    hora: string;
+}) {
+    const db = database();
+
+    if (data.productoId) {
+        await db.insert(alimentosConsumidos).values({
+            mascotaId: petId,
+            productoId: data.productoId,
+            cantidad: data.cantidad.toString(),
+            unidad: (data.unidad as any) || 'G',
+            fecha: data.fecha,
+            hora: data.hora
+        });
+    } else if (data.nombreLibre) {
+        await db.insert(alimentosConsumidosLibre).values({
+            mascotaId: petId,
+            descripcion: data.nombreLibre,
+            cantidad: data.cantidad.toString(),
+            unidad: (data.unidad as any) || 'G',
+            calorias: (data.calorias || 0).toString(),
+            fecha: data.fecha,
+            hora: data.hora
+        });
+    }
 }

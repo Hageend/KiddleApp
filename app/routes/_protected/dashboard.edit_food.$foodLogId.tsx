@@ -59,7 +59,7 @@ export default function EditFoodModal() {
     const { selectedPetId } = useOutletContext<{ selectedPetId: number | null }>();
 
     const [searchParams] = useSearchParams();
-    const dateParam = searchParams.get("date") || new Date().toISOString().split('T')[0];
+    const dateParam = searchParams.get("date") || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
 
     const closeModal = () => navigate(-1);
 

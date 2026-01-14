@@ -70,7 +70,7 @@ export default function AddFoodModal() {
     const { selectedPetId } = useOutletContext<{ selectedPetId: number | null }>();
     
     const [searchParams] = useSearchParams();
-    const dateParam = searchParams.get("date") || new Date().toISOString().split('T')[0];
+    const dateParam = searchParams.get("date") || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
 
     const [tab, setTab] = useState<'manual' | 'product'>('manual');
     const [searchTerm, setSearchTerm] = useState('');
