@@ -90,7 +90,10 @@ export default function Dashboard() {
   const selectedPet = mascotas.find(p => p.id === selectedPetId);
   const currentPlan = selectedPetId ? plansMap[selectedPetId] : null;
 
-  const calorieGoal = currentPlan ? Number(currentPlan.caloriasTotales) : 900;
+  const petWeight = selectedPet ? Number(selectedPet.pesoInicialKg) : 0;
+  const rer = petWeight > 0 ? 70 * Math.pow(petWeight, 0.75) : 0;
+
+  const calorieGoal = currentPlan ? Number(currentPlan.caloriasTotales) : (rer || 900);
   const currentCalories = foodLog.reduce((sum, entry) => sum + (entry.calories || 0), 0);
   
   const tolerancePercentage = 0.10;

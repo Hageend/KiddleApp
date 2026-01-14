@@ -30,6 +30,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
             return age;
         };
         const age = calculateAge(data.pet.fechaNacimiento);
+        const weight = Number(data.pet.pesoInicialKg) || 0;
+        const rer = weight > 0 ? 70 * Math.pow(weight, 0.75) : 0;
 
         return {
             pet: {
@@ -37,13 +39,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
                 name: data.pet.nombre,
                 breed: data.pet.raza?.nombre || "Mestizo",
                 age: age,
-                weight: Number(data.pet.pesoInicialKg) || 0,
-                goalWeight: (Number(data.pet.pesoInicialKg) || 0) * 0.9,
+                weight: weight,
+                goalWeight: weight * 0.9,
                 status: data.isPlanActive ? "Dieta Activa" : (data.dietPlan.caloriesTotal > 0 ? "Sugerencia" : "Sin Plan"),
                 avatar: "🐕",
             },
             stats: {
-                calories: { current: data.stats.currentCalories, goal: data.dietPlan.caloriesTotal || 2000 },
+                calories: { current: data.stats.currentCalories, goal: data.dietPlan.caloriesTotal || rer || 2000 },
                 weightHistory: data.stats.weightHistory,
                 recentActivity: data.stats.recentActivity
             },
