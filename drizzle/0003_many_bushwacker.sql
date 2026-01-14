@@ -1,0 +1,1 @@
+ALTER TABLE "registro_alimentacion" ADD COLUMN "descripcion_porcion" text;

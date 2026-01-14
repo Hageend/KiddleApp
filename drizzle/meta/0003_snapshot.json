@@ -1,0 +1,1212 @@
+{
+  "id": "1d0a5c61-e7d7-433d-afd9-91af3c960ff6",
+  "prevId": "c1b860eb-1695-450e-8257-0a1407e517de",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.detalle_dieta": {
+      "name": "detalle_dieta",
+      "schema": "",
+      "columns": {
+        "id_detalle_dieta": {
+          "name": "id_detalle_dieta",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_dieta": {
+          "name": "id_dieta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cantidad_recomendada": {
+          "name": "cantidad_recomendada",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "frecuencia": {
+          "name": "frecuencia",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "momento_dia": {
+          "name": "momento_dia",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "detalle_dieta_id_dieta_fkey": {
+          "name": "detalle_dieta_id_dieta_fkey",
+          "tableFrom": "detalle_dieta",
+          "tableTo": "dieta",
+          "columnsFrom": [
+            "id_dieta"
+          ],
+          "columnsTo": [
+            "id_dieta"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "detalle_dieta_id_producto_fkey": {
+          "name": "detalle_dieta_id_producto_fkey",
+          "tableFrom": "detalle_dieta",
+          "tableTo": "producto",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.detalle_pedido": {
+      "name": "detalle_pedido",
+      "schema": "",
+      "columns": {
+        "id_detalle_pedido": {
+          "name": "id_detalle_pedido",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_pedido": {
+          "name": "id_pedido",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "precio_unitario": {
+          "name": "precio_unitario",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subtotal": {
+          "name": "subtotal",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "detalle_pedido_id_pedido_fkey": {
+          "name": "detalle_pedido_id_pedido_fkey",
+          "tableFrom": "detalle_pedido",
+          "tableTo": "pedido",
+          "columnsFrom": [
+            "id_pedido"
+          ],
+          "columnsTo": [
+            "id_pedido"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "detalle_pedido_id_producto_fkey": {
+          "name": "detalle_pedido_id_producto_fkey",
+          "tableFrom": "detalle_pedido",
+          "tableTo": "producto",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.dieta": {
+      "name": "dieta",
+      "schema": "",
+      "columns": {
+        "id_dieta": {
+          "name": "id_dieta",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_mascota": {
+          "name": "id_mascota",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_creacion": {
+          "name": "fecha_creacion",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "CURRENT_DATE"
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calorias_totales": {
+          "name": "calorias_totales",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proteina_total": {
+          "name": "proteina_total",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grasa_total": {
+          "name": "grasa_total",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fibra_total": {
+          "name": "fibra_total",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tiempo_ejercicio_recomendado": {
+          "name": "tiempo_ejercicio_recomendado",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo_ejercicio_recomendado": {
+          "name": "tipo_ejercicio_recomendado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "comentario": {
+          "name": "comentario",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "dieta_id_mascota_fkey": {
+          "name": "dieta_id_mascota_fkey",
+          "tableFrom": "dieta",
+          "tableTo": "mascota",
+          "columnsFrom": [
+            "id_mascota"
+          ],
+          "columnsTo": [
+            "id_mascota"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.direccion": {
+      "name": "direccion",
+      "schema": "",
+      "columns": {
+        "id_direccion": {
+          "name": "id_direccion",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_usuario": {
+          "name": "id_usuario",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calle": {
+          "name": "calle",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero_exterior": {
+          "name": "numero_exterior",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "numero_interior": {
+          "name": "numero_interior",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "colonia": {
+          "name": "colonia",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo_postal": {
+          "name": "codigo_postal",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "direccion_id_usuario_fkey": {
+          "name": "direccion_id_usuario_fkey",
+          "tableFrom": "direccion",
+          "tableTo": "usuario",
+          "columnsFrom": [
+            "id_usuario"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.especie": {
+      "name": "especie",
+      "schema": "",
+      "columns": {
+        "id_especie": {
+          "name": "id_especie",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.habitos_alimenticios": {
+      "name": "habitos_alimenticios",
+      "schema": "",
+      "columns": {
+        "id_habito": {
+          "name": "id_habito",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_mascota": {
+          "name": "id_mascota",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alimento_principal": {
+          "name": "alimento_principal",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cantidad_diaria": {
+          "name": "cantidad_diaria",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recibe_sobras": {
+          "name": "recibe_sobras",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "tipo_sobras": {
+          "name": "tipo_sobras",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cantidad_sobras": {
+          "name": "cantidad_sobras",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recibe_premios": {
+          "name": "recibe_premios",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "tipo_premios": {
+          "name": "tipo_premios",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cantidad_premios": {
+          "name": "cantidad_premios",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "habitos_alimenticios_id_mascota_fkey": {
+          "name": "habitos_alimenticios_id_mascota_fkey",
+          "tableFrom": "habitos_alimenticios",
+          "tableTo": "mascota",
+          "columnsFrom": [
+            "id_mascota"
+          ],
+          "columnsTo": [
+            "id_mascota"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.historial_operacion": {
+      "name": "historial_operacion",
+      "schema": "",
+      "columns": {
+        "id_operacion": {
+          "name": "id_operacion",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_mascota": {
+          "name": "id_mascota",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_operacion": {
+          "name": "tipo_operacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_operacion": {
+          "name": "fecha_operacion",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "historial_operacion_id_mascota_fkey": {
+          "name": "historial_operacion_id_mascota_fkey",
+          "tableFrom": "historial_operacion",
+          "tableTo": "mascota",
+          "columnsFrom": [
+            "id_mascota"
+          ],
+          "columnsTo": [
+            "id_mascota"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.historial_salud": {
+      "name": "historial_salud",
+      "schema": "",
+      "columns": {
+        "id_historial": {
+          "name": "id_historial",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_mascota": {
+          "name": "id_mascota",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enfermedades": {
+          "name": "enfermedades",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "medicamentos": {
+          "name": "medicamentos",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alergias_alimento": {
+          "name": "alergias_alimento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sintomas_alergia": {
+          "name": "sintomas_alergia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "historial_salud_id_mascota_fkey": {
+          "name": "historial_salud_id_mascota_fkey",
+          "tableFrom": "historial_salud",
+          "tableTo": "mascota",
+          "columnsFrom": [
+            "id_mascota"
+          ],
+          "columnsTo": [
+            "id_mascota"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mascota": {
+      "name": "mascota",
+      "schema": "",
+      "columns": {
+        "id_mascota": {
+          "name": "id_mascota",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_usuario": {
+          "name": "id_usuario",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_raza": {
+          "name": "id_raza",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sexo": {
+          "name": "sexo",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_nacimiento": {
+          "name": "fecha_nacimiento",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "peso_inicial": {
+          "name": "peso_inicial",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "altura": {
+          "name": "altura",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tamaño": {
+          "name": "tamaño",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "esterilizado": {
+          "name": "esterilizado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "actividad": {
+          "name": "actividad",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_registro": {
+          "name": "fecha_registro",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "CURRENT_DATE"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "mascota_id_raza_fkey": {
+          "name": "mascota_id_raza_fkey",
+          "tableFrom": "mascota",
+          "tableTo": "raza",
+          "columnsFrom": [
+            "id_raza"
+          ],
+          "columnsTo": [
+            "id_raza"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mascota_id_usuario_fkey": {
+          "name": "mascota_id_usuario_fkey",
+          "tableFrom": "mascota",
+          "tableTo": "usuario",
+          "columnsFrom": [
+            "id_usuario"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pedido": {
+      "name": "pedido",
+      "schema": "",
+      "columns": {
+        "id_pedido": {
+          "name": "id_pedido",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_usuario": {
+          "name": "id_usuario",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_pedido": {
+          "name": "fecha_pedido",
+          "type": "timestamp(6)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "total": {
+          "name": "total",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_direccion_entrega": {
+          "name": "id_direccion_entrega",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pedido_id_direccion_entrega_fkey": {
+          "name": "pedido_id_direccion_entrega_fkey",
+          "tableFrom": "pedido",
+          "tableTo": "direccion",
+          "columnsFrom": [
+            "id_direccion_entrega"
+          ],
+          "columnsTo": [
+            "id_direccion"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pedido_id_usuario_fkey": {
+          "name": "pedido_id_usuario_fkey",
+          "tableFrom": "pedido",
+          "tableTo": "usuario",
+          "columnsFrom": [
+            "id_usuario"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.producto": {
+      "name": "producto",
+      "schema": "",
+      "columns": {
+        "id_producto": {
+          "name": "id_producto",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "codigo_sku": {
+          "name": "codigo_sku",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "marca": {
+          "name": "marca",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_especie": {
+          "name": "id_especie",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "edad_recomendada": {
+          "name": "edad_recomendada",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tamaño": {
+          "name": "tamaño",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo_alimento": {
+          "name": "tipo_alimento",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sabor_principal": {
+          "name": "sabor_principal",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "condiciones_especiales": {
+          "name": "condiciones_especiales",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "caracteristicas_especiales": {
+          "name": "caracteristicas_especiales",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proteina": {
+          "name": "proteina",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grasa": {
+          "name": "grasa",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fibra": {
+          "name": "fibra",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "humedad": {
+          "name": "humedad",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calorias_por_kg": {
+          "name": "calorias_por_kg",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "peso_empaque_kg": {
+          "name": "peso_empaque_kg",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo_empaque": {
+          "name": "tipo_empaque",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "precio": {
+          "name": "precio",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cantidad_disponible": {
+          "name": "cantidad_disponible",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "producto_codigo_sku_key": {
+          "name": "producto_codigo_sku_key",
+          "columns": [
+            {
+              "expression": "codigo_sku",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "text_ops"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "producto_id_especie_fkey": {
+          "name": "producto_id_especie_fkey",
+          "tableFrom": "producto",
+          "tableTo": "especie",
+          "columnsFrom": [
+            "id_especie"
+          ],
+          "columnsTo": [
+            "id_especie"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.raza": {
+      "name": "raza",
+      "schema": "",
+      "columns": {
+        "id_raza": {
+          "name": "id_raza",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_especie": {
+          "name": "id_especie",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "raza_id_especie_fkey": {
+          "name": "raza_id_especie_fkey",
+          "tableFrom": "raza",
+          "tableTo": "especie",
+          "columnsFrom": [
+            "id_especie"
+          ],
+          "columnsTo": [
+            "id_especie"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.registro_alimentacion": {
+      "name": "registro_alimentacion",
+      "schema": "",
+      "columns": {
+        "id_alimentacion": {
+          "name": "id_alimentacion",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_registro": {
+          "name": "id_registro",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cantidad_consumida": {
+          "name": "cantidad_consumida",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nombre_alimento": {
+          "name": "nombre_alimento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "descripcion_porcion": {
+          "name": "descripcion_porcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calorias_consumidas": {
+          "name": "calorias_consumidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hora_alimentacion": {
+          "name": "hora_alimentacion",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "registro_alimentacion_id_producto_fkey": {
+          "name": "registro_alimentacion_id_producto_fkey",
+          "tableFrom": "registro_alimentacion",
+          "tableTo": "producto",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "registro_alimentacion_id_registro_fkey": {
+          "name": "registro_alimentacion_id_registro_fkey",
+          "tableFrom": "registro_alimentacion",
+          "tableTo": "registro_dieta",
+          "columnsFrom": [
+            "id_registro"
+          ],
+          "columnsTo": [
+            "id_registro"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.registro_dieta": {
+      "name": "registro_dieta",
+      "schema": "",
+      "columns": {
+        "id_registro": {
+          "name": "id_registro",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "id_mascota": {
+          "name": "id_mascota",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "CURRENT_DATE"
+        },
+        "peso": {
+          "name": "peso",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tiempo_ejercicio": {
+          "name": "tiempo_ejercicio",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo_ejercicio": {
+          "name": "tipo_ejercicio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observaciones": {
+          "name": "observaciones",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado_animo": {
+          "name": "estado_animo",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "registro_dieta_id_mascota_fkey": {
+          "name": "registro_dieta_id_mascota_fkey",
+          "tableFrom": "registro_dieta",
+          "tableTo": "mascota",
+          "columnsFrom": [
+            "id_mascota"
+          ],
+          "columnsTo": [
+            "id_mascota"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.usuario": {
+      "name": "usuario",
+      "schema": "",
+      "columns": {
+        "id_usuario": {
+          "name": "id_usuario",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "primer_apellido": {
+          "name": "primer_apellido",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "segundo_apellido": {
+          "name": "segundo_apellido",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "correo": {
+          "name": "correo",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contraseña_hash": {
+          "name": "contraseña_hash",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_registro": {
+          "name": "fecha_registro",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "CURRENT_DATE"
+        }
+      },
+      "indexes": {
+        "usuario_correo_key": {
+          "name": "usuario_correo_key",
+          "columns": [
+            {
+              "expression": "correo",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "text_ops"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
